@@ -22,6 +22,12 @@ const P: Status = "Em produção";
 const B: Status = "Pronto para adaptar";
 const N: Status = "Novo";
 
+// Para mostrar um vídeo real de uma solução, coloque o link em VIDEOS com o título exato.
+// Aceita YouTube, Vimeo, Loom ou um arquivo .mp4 (por exemplo em /public/videos/agente.mp4).
+export const VIDEOS: Record<string, string> = {
+  // "Agente de vendas de licenças": "https://www.youtube.com/watch?v=XXXXXXXX",
+};
+
 export const SOLUCOES: { area: string; titulo: string; descricao: string; status: Status }[] = [
   ["fis", "Plataforma de inteligência tributária", "Análise fiscal e trabalhista unificada: EFD, ECF, eSocial e IBS/CBS.", P],
   ["fis", "Serviços de SPED fiscais", "Geração, validação e entrega de EFD ICMS/IPI, Contribuições e demais obrigações.", P],
@@ -143,3 +149,71 @@ export const ETAPAS = [
   { titulo: "Escala", prazo: "Contínuo", texto: "Outras áreas, governança e manual de uso." },
   { titulo: "Sustentação", prazo: "Mensal", texto: "Monitoramos, ajustamos e evoluímos juntos." },
 ];
+
+// Qual demonstração completa abre ao clicar em cada solução (índice em DEMOS).
+export const DEMO_POR_SOLUCAO: Record<string, number> = {
+  "Agente de vendas de licenças": 0,
+  "Agente de renovação de software": 0,
+  "Serviços de SPED fiscais": 1,
+  "Validador de SPED/EFD": 1,
+  "Plataforma de inteligência tributária": 1,
+  "Extrator de NFS-e": 2,
+  "Invoice to Pay": 2,
+  "Captura de documentos por e-mail": 2,
+  "Central de Inteligência FIDC": 3,
+  "Monitor FNet": 3,
+  "Alerta de covenants": 3,
+  "Conciliação custódia × carteira": 3,
+};
+
+// Simulação genérica por área, usada quando a solução não tem demo própria nem vídeo.
+export const SIMULACAO_POR_AREA: Record<string, { app: string; tela: "chat" | "painel"; linhas: Linha[] }> = {
+  fis: { app: "Plataforma de inteligência tributária", tela: "painel", linhas: [
+    { tipo: "sys", texto: "Arquivos recebidos · EFD, XMLs e cadastros" },
+    { tipo: "ok", texto: "Leitura e validação dos layouts oficiais" },
+    { tipo: "ok", texto: "Cruzamento entre notas, apuração e cadastros" },
+    { tipo: "erro", texto: "3 pontos de atenção encontrados" },
+    { tipo: "ok", texto: "Impacto calculado no regime atual e em IBS/CBS" },
+    { tipo: "sys", texto: "Relatório pronto para o time fiscal" } ] },
+  ia: { app: "WhatsApp Business · Agente Nawell", tela: "chat", linhas: [
+    { tipo: "eu", texto: "Oi, preciso de ajuda com uma dúvida." },
+    { tipo: "bot", texto: "Claro! Já consultei seus dados aqui. Pode me contar?" },
+    { tipo: "eu", texto: "Qual a situação do meu pedido e o próximo passo?" },
+    { tipo: "bot", texto: "Seu pedido está aprovado. O próximo passo é a assinatura; te envio o link agora." },
+    { tipo: "sys", texto: "Atendimento registrado no CRM · encaminhado ao responsável" } ] },
+  fin: { app: "Central de Inteligência FIDC", tela: "painel", linhas: [
+    { tipo: "sys", texto: "Coleta automática iniciada" },
+    { tipo: "ok", texto: "Fontes oficiais e custodiante atualizados" },
+    { tipo: "ok", texto: "Indicadores dos fundos recalculados" },
+    { tipo: "erro", texto: "1 indicador fora do limite configurado" },
+    { tipo: "sys", texto: "Alerta e relatório enviados ao gestor" } ] },
+  seg: { app: "Conciliação de seguros", tela: "painel", linhas: [
+    { tipo: "sys", texto: "Arquivos de 6 seguradoras recebidos" },
+    { tipo: "ok", texto: "Apólices e parcelas lidas e padronizadas" },
+    { tipo: "ok", texto: "Conferência com o sistema da corretora" },
+    { tipo: "erro", texto: "14 itens divergentes · motivo identificado em cada um" },
+    { tipo: "sys", texto: "Painel atualizado e pendências abertas" } ] },
+  aut: { app: "Orquestrador de integrações", tela: "painel", linhas: [
+    { tipo: "sys", texto: "Novo evento recebido" },
+    { tipo: "info", texto: "Dados extraídos e classificados" },
+    { tipo: "ok", texto: "Regras de negócio aplicadas" },
+    { tipo: "ok", texto: "Registro criado no ERP e no CRM" },
+    { tipo: "sys", texto: "Fluxo concluído sem intervenção manual" } ] },
+  plat: { app: "Painel de plataforma e cloud", tela: "painel", linhas: [
+    { tipo: "sys", texto: "Inventário do ambiente iniciado" },
+    { tipo: "ok", texto: "Recursos, apps e licenças mapeados" },
+    { tipo: "erro", texto: "Itens sem uso e riscos identificados" },
+    { tipo: "ok", texto: "Plano de ação e governança gerados" },
+    { tipo: "sys", texto: "Monitoramento contínuo ativado" } ] },
+  pme: { app: "Sistema do comércio", tela: "chat", linhas: [
+    { tipo: "eu", texto: "Vocês têm horário amanhã à tarde?" },
+    { tipo: "bot", texto: "Temos às 14h e às 16h. Qual prefere?" },
+    { tipo: "eu", texto: "16h." },
+    { tipo: "bot", texto: "Agendado! Te mando um lembrete amanhã de manhã." },
+    { tipo: "sys", texto: "Agenda, cliente e cobrança atualizados" } ] },
+  prod: { app: "Entrega Nawell", tela: "painel", linhas: [
+    { tipo: "sys", texto: "Diagnóstico iniciado" },
+    { tipo: "ok", texto: "Levantamento e análise concluídos" },
+    { tipo: "ok", texto: "Recomendações priorizadas" },
+    { tipo: "sys", texto: "Relatório e próximos passos entregues" } ] },
+};

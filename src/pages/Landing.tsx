@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { AREAS, CONTATO, DEMOS, ETAPAS, SOLUCOES, type Linha, type Status } from "@/data/landing";
+import { AREAS, CONTATO, DEMOS, DEMO_POR_SOLUCAO, ETAPAS, SIMULACAO_POR_AREA, SOLUCOES, VIDEOS, type Linha, type Status } from "@/data/landing";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 
 const INK = "#0B1220";
 const BLUE = "#3B82F6";
@@ -57,6 +58,50 @@ const linhaClasse: Record<Linha["tipo"], string> = {
   erro: "bg-red-50 ring-1 ring-red-200 rounded-lg px-3 py-2 flex gap-2 before:content-['!'] before:text-red-600 before:font-bold",
 };
 
+function useTick(ativo: unknown) {
+  const [tick, setTick] = useState(0);
+  const reduzir = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  useEffect(() => { setTick(0); }, [ativo]);
+  useEffect(() => {
+    if (reduzir) return;
+    const t = setInterval(() => setTick((n) => n + 1), 1300);
+    return () => clearInterval(t);
+  }, [reduzir]);
+  return { tick, reduzir };
+}
+
+function Tela({ app, linhas, chave, minH = 420 }: { app: string; linhas: Linha[]; chave: string; minH?: number }) {
+  const { tick, reduzir } = useTick(chave);
+  const n = linhas.length;
+  const visiveis = reduzir ? n : Math.min((tick % (n + 3)) + 1, n);
+  return (
+    <div className="nw-glass rounded-3xl p-3">
+      <div className="flex items-center justify-between text-[13px] px-3 pt-1.5 pb-3">
+        <span className="flex items-center gap-2 font-semibold">
+          <span className="flex gap-1"><i className="w-2.5 h-2.5 rounded-full bg-slate-200" /><i className="w-2.5 h-2.5 rounded-full bg-slate-200" /><i className="w-2.5 h-2.5 rounded-full bg-slate-200" /></span>
+          {app}
+        </span>
+        <span className="flex items-center gap-1.5 text-slate-500"><span className="w-2 h-2 rounded-full bg-emerald-500 nw-pulse" />ao vivo · simulação</span>
+      </div>
+      <div className="rounded-2xl p-4 flex flex-col gap-2.5 text-sm leading-snug bg-gradient-to-b from-[#F4F8FF] to-white ring-1 ring-blue-100" style={{ minHeight: minH }} aria-live="polite">
+        {linhas.slice(0, visiveis).map((l, i) => (
+          <div key={`${chave}-${i}`} className={`${linhaClasse[l.tipo]} nw-in`}>{l.texto}</div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function embedUrl(url: string): { tipo: "iframe" | "video"; src: string } {
+  const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([\w-]{6,})/);
+  if (yt) return { tipo: "iframe", src: `https://www.youtube-nocookie.com/embed/${yt[1]}?rel=0` };
+  const vm = url.match(/vimeo\.com\/(\d+)/);
+  if (vm) return { tipo: "iframe", src: `https://player.vimeo.com/video/${vm[1]}` };
+  const lo = url.match(/loom\.com\/share\/([\w-]+)/);
+  if (lo) return { tipo: "iframe", src: `https://www.loom.com/embed/${lo[1]}` };
+  return { tipo: "video", src: url };
+}
+
 function HeroArt() {
   const nodes = [
     ["SPED", 200, 28], ["WhatsApp", 350, 120], ["ERP", 350, 280], ["NFS-e", 200, 372], ["Dados", 50, 280], ["IA", 50, 120],
@@ -99,19 +144,7 @@ function HeroArt() {
 
 function Demos() {
   const [ativo, setAtivo] = useState(0);
-  const [tick, setTick] = useState(0);
   const demo = DEMOS[ativo];
-  const reduzir = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-
-  useEffect(() => {
-    if (reduzir) return;
-    const t = setInterval(() => setTick((n) => n + 1), 1300);
-    return () => clearInterval(t);
-  }, [reduzir]);
-
-  const n = demo.linhas.length;
-  const visiveis = reduzir ? n : Math.min((tick % (n + 3)) + 1, n);
-
   return (
     <section id="rodando" className="max-w-[1180px] mx-auto px-6 pt-24 pb-10">
       <p className="text-[#1E54B8] font-semibold text-sm mb-2">Demonstrações</p>
@@ -119,25 +152,14 @@ function Demos() {
       <p className="text-lg text-slate-600 mb-7 max-w-2xl">Simulações das soluções em funcionamento, nas plataformas onde elas vivem.</p>
       <div className="flex flex-wrap gap-2.5 mb-8">
         {DEMOS.map((d, i) => (
-          <button key={d.rotulo} className={chip(i === ativo)} onClick={() => { setAtivo(i); setTick(0); }}>
+          <button key={d.rotulo} className={chip(i === ativo)} onClick={() => setAtivo(i)}>
             {d.rotulo}
           </button>
         ))}
       </div>
       <div className="flex flex-wrap gap-10 items-stretch">
-        <div className="flex-[1_1_460px] min-w-0 nw-glass rounded-3xl p-3">
-          <div className="flex items-center justify-between text-[13px] px-3 pt-1.5 pb-3">
-            <span className="flex items-center gap-2 font-semibold">
-              <span className="flex gap-1"><i className="w-2.5 h-2.5 rounded-full bg-slate-200" /><i className="w-2.5 h-2.5 rounded-full bg-slate-200" /><i className="w-2.5 h-2.5 rounded-full bg-slate-200" /></span>
-              {demo.app}
-            </span>
-            <span className="flex items-center gap-1.5 text-slate-500"><span className="w-2 h-2 rounded-full bg-emerald-500 nw-pulse" />ao vivo · simulação</span>
-          </div>
-          <div className="rounded-2xl min-h-[420px] p-4 flex flex-col gap-2.5 text-sm leading-snug bg-gradient-to-b from-[#F4F8FF] to-white ring-1 ring-blue-100" aria-live="polite">
-            {demo.linhas.slice(0, visiveis).map((l, i) => (
-              <div key={`${ativo}-${i}`} className={`${linhaClasse[l.tipo]} nw-in`}>{l.texto}</div>
-            ))}
-          </div>
+        <div className="flex-[1_1_460px] min-w-0">
+          <Tela app={demo.app} linhas={demo.linhas} chave={`demo-${ativo}`} />
         </div>
         <div className="flex-[1_1_320px] min-w-0 flex flex-col gap-4 justify-center">
           <span className="self-start text-xs font-semibold text-[#1E54B8] bg-blue-50 ring-1 ring-blue-200 rounded-full px-3 py-1">{demo.area}</span>
@@ -153,9 +175,48 @@ function Demos() {
   );
 }
 
+function SolucaoModal({ solucao, onClose }: { solucao: (typeof SOLUCOES)[number] | null; onClose: () => void }) {
+  const s = solucao;
+  const video = s ? VIDEOS[s.titulo] : undefined;
+  const demoIdx = s ? DEMO_POR_SOLUCAO[s.titulo] : undefined;
+  const sim = s ? (demoIdx !== undefined ? DEMOS[demoIdx] : SIMULACAO_POR_AREA[s.area]) : undefined;
+  const emb = video ? embedUrl(video) : null;
+  return (
+    <Dialog open={!!s} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-3xl w-[calc(100vw-24px)] max-h-[92vh] overflow-y-auto bg-[#F7F9FD] border-[#3B82F6]/20 rounded-3xl p-5 md:p-7 text-[#0B1220]">
+        {s && (
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-wrap items-center gap-2 text-xs pr-8">
+              <span className="font-semibold text-[#1E54B8] bg-blue-50 ring-1 ring-blue-200 rounded-full px-3 py-1">{AREAS[s.area]}</span>
+              <span className={`${badge[s.status]} px-2 py-0.5 rounded-full font-semibold`}>{s.status}</span>
+            </div>
+            <DialogTitle className="font-display text-2xl md:text-3xl leading-tight">{s.titulo}</DialogTitle>
+            <DialogDescription className="text-base text-slate-600 leading-relaxed">{s.descricao}</DialogDescription>
+            {emb ? (
+              <div className="rounded-2xl overflow-hidden ring-1 ring-blue-100 bg-black aspect-video">
+                {emb.tipo === "iframe"
+                  ? <iframe src={emb.src} title={`Vídeo: ${s.titulo}`} className="w-full h-full" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen />
+                  : <video src={emb.src} controls autoPlay muted playsInline className="w-full h-full" />}
+              </div>
+            ) : sim ? (
+              <Tela app={sim.app} linhas={sim.linhas} chave={s.titulo} minH={320} />
+            ) : null}
+            {!emb && <p className="text-xs text-slate-500">Simulação ilustrativa do fluxo. Peça uma demonstração com seus próprios dados.</p>}
+            <div className="flex flex-wrap gap-3 pt-1">
+              <a href="#contato" onClick={onClose} className="nw-btn text-white px-5 py-3 rounded-xl font-semibold">Quero essa solução</a>
+              <a href={CONTATO.whatsapp} target="_blank" rel="noreferrer" className="px-5 py-3 rounded-xl font-semibold bg-white ring-1 ring-[#3B82F6]/25 hover:ring-[#3B82F6]/60">Falar no WhatsApp</a>
+            </div>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 function Catalogo() {
   const [area, setArea] = useState("all");
   const [busca, setBusca] = useState("");
+  const [aberta, setAberta] = useState<(typeof SOLUCOES)[number] | null>(null);
   const lista = useMemo(() => {
     const t = busca.trim().toLowerCase();
     return SOLUCOES.filter((s) => (area === "all" || s.area === area) && (!t || `${s.titulo} ${s.descricao}`.toLowerCase().includes(t)));
@@ -178,17 +239,23 @@ function Catalogo() {
       />
       <div className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(270px,1fr))]">
         {lista.map((s) => (
-          <article key={s.titulo} className="nw-glass nw-card rounded-2xl p-5 flex flex-col gap-2.5">
+          <button key={s.titulo} type="button" onClick={() => setAberta(s)} aria-haspopup="dialog"
+            className="text-left nw-glass nw-card rounded-2xl p-5 flex flex-col gap-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#3B82F6]">
             <div className="flex justify-between items-center gap-2 text-xs">
               <span className="text-slate-500 font-medium">{AREAS[s.area]}</span>
               <span className={`${badge[s.status]} px-2 py-0.5 rounded-full font-semibold whitespace-nowrap`}>{s.status}</span>
             </div>
             <h3 className="font-display text-lg leading-snug font-bold">{s.titulo}</h3>
             <p className="text-slate-600 text-[15px] leading-relaxed">{s.descricao}</p>
-          </article>
+            <span className="mt-auto pt-1 text-sm font-semibold text-[#2F6FE4] flex items-center gap-1.5">
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M6.5 5.2v5.6L11 8z" fill="currentColor" /></svg>
+              {VIDEOS[s.titulo] ? "Ver vídeo" : "Ver em ação"}
+            </span>
+          </button>
         ))}
         {lista.length === 0 && <p className="text-slate-500">Nenhuma solução com esse filtro.</p>}
       </div>
+      <SolucaoModal solucao={aberta} onClose={() => setAberta(null)} />
     </section>
   );
 }
