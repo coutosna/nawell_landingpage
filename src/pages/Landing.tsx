@@ -103,41 +103,104 @@ function embedUrl(url: string): { tipo: "iframe" | "video"; src: string } {
 }
 
 function HeroArt() {
+  const reduzir = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const C = 220;
   const nodes = [
-    ["SPED", 200, 28], ["WhatsApp", 350, 120], ["ERP", 350, 280], ["NFS-e", 200, 372], ["Dados", 50, 280], ["IA", 50, 120],
-  ] as const;
+    { t: "SPED", g: "S", x: 220, y: 44 },
+    { t: "WhatsApp", g: "W", x: 384, y: 132 },
+    { t: "ERP", g: "E", x: 384, y: 308 },
+    { t: "NFS-e", g: "N", x: 220, y: 396 },
+    { t: "Dados", g: "D", x: 56, y: 308 },
+    { t: "IA", g: "IA", x: 56, y: 132 },
+  ];
+  const curva = (x: number, y: number) => {
+    const mx = (x + C) / 2 + (y - C) * 0.18;
+    const my = (y + C) / 2 - (x - C) * 0.18;
+    return `M${x} ${y} Q${mx} ${my} ${C} ${C}`;
+  };
+  const ticks = Array.from({ length: 72 }, (_, i) => i * 5);
   return (
-    <svg viewBox="0 0 400 400" className="w-full max-w-[460px] nw-float" role="img" aria-label="Sistemas conectados convergindo para o núcleo da Nawell">
+    <svg viewBox="0 0 440 440" className="w-full max-w-[480px]" role="img" aria-label="Plataformas conectadas trocando dados com o núcleo da Nawell">
       <defs>
-        <radialGradient id="nw-core" cx="50%" cy="50%" r="50%">
-          <stop offset="0" stopColor="#3B82F6" stopOpacity=".35" />
+        <radialGradient id="hx-halo" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stopColor="#3B82F6" stopOpacity=".32" />
+          <stop offset=".55" stopColor="#22B8F0" stopOpacity=".08" />
           <stop offset="1" stopColor="#3B82F6" stopOpacity="0" />
         </radialGradient>
-        <linearGradient id="nw-dia" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#22B8F0" />
-          <stop offset="1" stopColor="#2F6FE4" />
+        <linearGradient id="hx-line" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#22B8F0" stopOpacity=".15" />
+          <stop offset="1" stopColor="#2F6FE4" stopOpacity=".7" />
         </linearGradient>
+        <linearGradient id="hx-arc" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#22B8F0" stopOpacity="0" />
+          <stop offset="1" stopColor="#3B82F6" />
+        </linearGradient>
+        <linearGradient id="hx-f1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#7DD3FC" /><stop offset="1" stopColor="#3B82F6" /></linearGradient>
+        <linearGradient id="hx-f2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#BFE3FF" /><stop offset="1" stopColor="#60A5FA" /></linearGradient>
+        <linearGradient id="hx-f3" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stopColor="#1E54B8" /><stop offset="1" stopColor="#2F6FE4" /></linearGradient>
+        <linearGradient id="hx-f4" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#1E3A8A" /><stop offset="1" stopColor="#2563EB" /></linearGradient>
+        <filter id="hx-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" /></filter>
+        <filter id="hx-soft" x="-20%" y="-40%" width="140%" height="180%"><feDropShadow dx="0" dy="6" stdDeviation="8" floodColor="#2F6FE4" floodOpacity=".18" /></filter>
       </defs>
-      <circle cx="200" cy="200" r="150" fill="url(#nw-core)" />
-      <g className="nw-spin" fill="none" stroke="#3B82F6" strokeOpacity=".35">
-        <circle cx="200" cy="200" r="172" strokeDasharray="2 10" />
-        <circle cx="200" cy="200" r="120" strokeDasharray="60 14" strokeOpacity=".2" />
+
+      <circle cx={C} cy={C} r="200" fill="url(#hx-halo)" />
+
+      <g className="nw-spin" style={{ transformOrigin: `${C}px ${C}px` }}>
+        {ticks.map((d) => (
+          <line key={d} x1={C} y1={C - 176} x2={C} y2={C - (d % 30 === 0 ? 166 : 171)} stroke="#3B82F6" strokeOpacity={d % 30 === 0 ? 0.5 : 0.2} strokeWidth="1.2" transform={`rotate(${d} ${C} ${C})`} />
+        ))}
       </g>
-      <g className="nw-spin-r" fill="none" stroke="#22B8F0" strokeOpacity=".4">
-        <circle cx="200" cy="200" r="90" strokeDasharray="4 8" />
+      <g className="nw-spin-r" style={{ transformOrigin: `${C}px ${C}px` }} fill="none">
+        <circle cx={C} cy={C} r="132" stroke="#3B82F6" strokeOpacity=".14" />
+        <path d={`M${C + 132} ${C} A132 132 0 0 1 ${C} ${C + 132}`} stroke="url(#hx-arc)" strokeWidth="2.5" strokeLinecap="round" />
       </g>
-      {nodes.map(([, x, y]) => (
-        <line key={`${x}-${y}`} x1={x} y1={y} x2="200" y2="200" stroke="#3B82F6" strokeOpacity=".3" strokeDasharray="3 5" />
+      <g className="nw-spin" style={{ transformOrigin: `${C}px ${C}px` }} fill="none">
+        <circle cx={C} cy={C} r="96" stroke="#22B8F0" strokeOpacity=".35" strokeDasharray="1 7" strokeLinecap="round" strokeWidth="2" />
+        <path d={`M${C - 96} ${C} A96 96 0 0 1 ${C} ${C - 96}`} stroke="#3B82F6" strokeOpacity=".55" strokeWidth="1.5" />
+      </g>
+
+      {nodes.map((n) => (
+        <path key={`l-${n.t}`} id={`hx-p-${n.g}`} d={curva(n.x, n.y)} fill="none" stroke="url(#hx-line)" strokeWidth="1.4" />
       ))}
-      {nodes.map(([t, x, y]) => (
-        <g key={t}>
-          <rect x={x - 38} y={y - 15} width="76" height="30" rx="15" fill="white" stroke="#3B82F6" strokeOpacity=".35" />
-          <circle cx={x - 24} cy={y} r="3.5" fill="#22C55E" className="nw-pulse" />
-          <text x={x + 5} y={y + 4.5} textAnchor="middle" fontSize="12" fontWeight="600" fill={INK}>{t}</text>
+      {!reduzir && nodes.map((n, i) => (
+        <g key={`pk-${n.t}`}>
+          <circle r="3.2" fill="#3B82F6">
+            <animateMotion dur="2.6s" begin={`${i * 0.43}s`} repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".4 0 .2 1"><mpath href={`#hx-p-${n.g}`} /></animateMotion>
+          </circle>
+          <circle r="2.4" fill="#22B8F0" opacity=".9">
+            <animateMotion dur="2.6s" begin={`${i * 0.43 + 1.3}s`} repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="spline" keySplines=".4 0 .2 1"><mpath href={`#hx-p-${n.g}`} /></animateMotion>
+          </circle>
         </g>
       ))}
-      <path d="M200 150 L250 200 L200 250 L150 200 Z" fill="url(#nw-dia)" />
-      <path d="M200 150 L250 200 L200 200 Z" fill="white" fillOpacity=".25" />
+
+      <g>
+        <path d={`M${C} ${C - 74} L${C + 74} ${C} L${C} ${C + 74} L${C - 74} ${C} Z`} fill="#3B82F6" opacity=".45" filter="url(#hx-glow)">
+          {!reduzir && <animate attributeName="opacity" values=".25;.55;.25" dur="3s" repeatCount="indefinite" />}
+        </path>
+        <path d={`M${C} ${C - 86} L${C + 86} ${C} L${C} ${C + 86} L${C - 86} ${C} Z`} fill="none" stroke="#3B82F6" strokeOpacity=".35">
+          {!reduzir && <animate attributeName="stroke-opacity" values=".1;.5;.1" dur="3s" repeatCount="indefinite" />}
+        </path>
+        <path d={`M${C} ${C - 62} L${C} ${C} L${C - 62} ${C} Z`} fill="url(#hx-f1)" />
+        <path d={`M${C} ${C - 62} L${C + 62} ${C} L${C} ${C} Z`} fill="url(#hx-f2)" />
+        <path d={`M${C - 62} ${C} L${C} ${C} L${C} ${C + 62} Z`} fill="url(#hx-f3)" />
+        <path d={`M${C} ${C} L${C + 62} ${C} L${C} ${C + 62} Z`} fill="url(#hx-f4)" />
+        <path d={`M${C} ${C - 18} L${C + 18} ${C} L${C} ${C + 18} L${C - 18} ${C} Z`} fill="white" opacity=".9">
+          {!reduzir && <animate attributeName="opacity" values=".5;1;.5" dur="1.6s" repeatCount="indefinite" />}
+        </path>
+      </g>
+
+      {nodes.map((n) => {
+        const w = 52 + n.t.length * 8.2;
+        return (
+          <g key={n.t} transform={`translate(${n.x - w / 2} ${n.y - 18})`} filter="url(#hx-soft)">
+            <rect width={w} height="36" rx="12" fill="white" fillOpacity=".92" stroke="#3B82F6" strokeOpacity=".28" />
+            <rect x="5" y="5" width="26" height="26" rx="8" fill="url(#hx-f1)" />
+            <text x="18" y="22.5" textAnchor="middle" fontSize={n.g.length > 1 ? 10 : 12} fontWeight="800" fill="white">{n.g}</text>
+            <text x="39" y="23" fontSize="13" fontWeight="600" fill="#0B1220">{n.t}</text>
+            <circle cx={w - 9} cy="9" r="3" fill="#22C55E" className="nw-pulse" />
+          </g>
+        );
+      })}
     </svg>
   );
 }
