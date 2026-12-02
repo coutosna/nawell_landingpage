@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AREAS, CONTATO, DEMOS, DEMO_POR_SOLUCAO, ETAPAS, SIMULACAO_POR_AREA, SOLUCOES, VIDEOS, type Linha, type Status } from "@/data/landing";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -19,6 +19,11 @@ const CSS = `
 .nw-float{animation:nw-float 6s ease-in-out infinite}
 .nw-pulse{animation:nw-pulse 2.4s ease-in-out infinite}
 .nw-in{animation:nw-in .35s ease-out both}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+.nw-tap{-webkit-tap-highlight-color:transparent;transition:transform .15s ease}
+.nw-tap:active{transform:scale(.97)}
+@media (max-width:767px){.nw-glass{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,255,255,.95)}.nw-card:hover{transform:none;box-shadow:0 10px 30px -12px rgba(11,18,32,.12)}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .nw-row{scrollbar-width:none}.nw-row::-webkit-scrollbar{display:none}
 @keyframes nw-spin{to{transform:rotate(360deg)}}
 @keyframes nw-float{50%{transform:translateY(-10px)}}
@@ -38,7 +43,7 @@ function Logo() {
 }
 
 const chip = (on: boolean) =>
-  `shrink-0 snap-start whitespace-nowrap min-h-[44px] px-4 rounded-full text-sm font-medium border transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#3B82F6] ${
+  `nw-tap shrink-0 snap-start whitespace-nowrap min-h-[44px] px-4 rounded-full text-sm font-medium border transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#3B82F6] ${
     on
       ? "text-white border-transparent nw-btn"
       : "bg-white/70 backdrop-blur text-[#0B1220] border-[#3B82F6]/20 hover:border-[#3B82F6]/60"
@@ -59,24 +64,33 @@ const linhaClasse: Record<Linha["tipo"], string> = {
   erro: "bg-red-50 ring-1 ring-red-200 rounded-lg px-3 py-2 flex gap-2 before:content-['!'] before:text-red-600 before:font-bold",
 };
 
-function useTick(ativo: unknown) {
+function useTick(ativo: unknown, visivel = true) {
   const [tick, setTick] = useState(0);
   const reduzir = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   useEffect(() => { setTick(0); }, [ativo]);
   useEffect(() => {
-    if (reduzir) return;
+    if (reduzir || !visivel) return;
     const t = setInterval(() => setTick((n) => n + 1), 1300);
     return () => clearInterval(t);
-  }, [reduzir]);
+  }, [reduzir, visivel]);
   return { tick, reduzir };
 }
 
 function Tela({ app, linhas, chave, minH = 420 }: { app: string; linhas: Linha[]; chave: string; minH?: number }) {
-  const { tick, reduzir } = useTick(chave);
+  const ref = useRef<HTMLDivElement>(null);
+  const [visivel, setVisivel] = useState(true);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setVisivel(e.isIntersecting), { threshold: 0.15 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const { tick, reduzir } = useTick(chave, visivel);
   const n = linhas.length;
   const visiveis = reduzir ? n : Math.min((tick % (n + 3)) + 1, n);
   return (
-    <div className="nw-glass rounded-3xl p-3">
+    <div ref={ref} className="nw-glass rounded-3xl p-3">
       <div className="flex items-center justify-between text-[13px] px-3 pt-1.5 pb-3">
         <span className="flex items-center gap-2 font-semibold min-w-0 truncate">
           <span className="hidden sm:flex gap-1"><i className="w-2.5 h-2.5 rounded-full bg-slate-200" /><i className="w-2.5 h-2.5 rounded-full bg-slate-200" /><i className="w-2.5 h-2.5 rounded-full bg-slate-200" /></span>
@@ -209,12 +223,20 @@ function HeroArt() {
 function Demos() {
   const [ativo, setAtivo] = useState(0);
   const demo = DEMOS[ativo];
+  const chips = useRef<HTMLDivElement>(null);
+  const toque = useRef<number | null>(null);
+  const ir = (i: number) => setAtivo((i + DEMOS.length) % DEMOS.length);
+  useEffect(() => {
+    const el = chips.current?.children[ativo] as HTMLElement | undefined;
+    const row = chips.current;
+    if (el && row && row.scrollWidth > row.clientWidth) row.scrollTo({ left: el.offsetLeft - 20, behavior: "smooth" });
+  }, [ativo]);
   return (
     <section id="rodando" className="max-w-[1180px] mx-auto px-5 md:px-6 pt-16 md:pt-24 pb-6 md:pb-10">
       <p className="text-[#1E54B8] font-semibold text-sm mb-2">Demonstrações</p>
       <h2 className="font-display text-[30px] md:text-[44px] leading-[1.1] mb-3">Veja as soluções <span className="nw-grad">rodando</span></h2>
       <p className="text-base md:text-lg text-slate-600 mb-6 md:mb-7 max-w-2xl">Simulações das soluções em funcionamento, nas plataformas onde elas vivem.</p>
-      <div className="nw-row flex md:flex-wrap gap-2.5 mb-6 md:mb-8 -mx-5 px-5 md:mx-0 md:px-0 overflow-x-auto md:overflow-visible snap-x scroll-px-5 md:scroll-px-0">
+      <div ref={chips} className="nw-row flex md:flex-wrap gap-2.5 mb-6 md:mb-8 -mx-5 px-5 md:mx-0 md:px-0 overflow-x-auto md:overflow-visible snap-x scroll-px-5 md:scroll-px-0">
         {DEMOS.map((d, i) => (
           <button key={d.rotulo} className={chip(i === ativo)} onClick={() => setAtivo(i)}>
             {d.rotulo}
@@ -222,8 +244,29 @@ function Demos() {
         ))}
       </div>
       <div className="flex flex-wrap gap-6 md:gap-10 items-stretch">
-        <div className="flex-[1_1_460px] min-w-0 order-2 md:order-1">
+        <div
+          className="flex-[1_1_460px] min-w-0 order-2 md:order-1"
+          onTouchStart={(e) => { toque.current = e.touches[0].clientX; }}
+          onTouchEnd={(e) => {
+            if (toque.current === null) return;
+            const dx = e.changedTouches[0].clientX - toque.current;
+            toque.current = null;
+            if (Math.abs(dx) > 50) ir(ativo + (dx < 0 ? 1 : -1));
+          }}
+        >
           <Tela app={demo.app} linhas={demo.linhas} chave={`demo-${ativo}`} minH={340} />
+          <div className="md:hidden flex items-center justify-between mt-3">
+            <button type="button" onClick={() => ir(ativo - 1)} aria-label="Demonstração anterior" className="nw-tap w-11 h-11 grid place-items-center rounded-xl bg-white ring-1 ring-[#3B82F6]/25">
+              <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M11 4L6 9l5 5" /></svg>
+            </button>
+            <div className="flex items-center gap-2" aria-hidden="true">
+              {DEMOS.map((_, i) => <span key={i} className={`h-2 rounded-full transition-all ${i === ativo ? "w-6 bg-[#3B82F6]" : "w-2 bg-blue-200"}`} />)}
+            </div>
+            <button type="button" onClick={() => ir(ativo + 1)} aria-label="Próxima demonstração" className="nw-tap w-11 h-11 grid place-items-center rounded-xl bg-white ring-1 ring-[#3B82F6]/25">
+              <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M7 4l5 5-5 5" /></svg>
+            </button>
+          </div>
+          <p className="md:hidden text-center text-xs text-slate-500 mt-2">Deslize para ver outras demonstrações</p>
         </div>
         <div className="flex-[1_1_320px] min-w-0 flex flex-col gap-3 md:gap-4 justify-center order-1 md:order-2">
           <span className="self-start text-xs font-semibold text-[#1E54B8] bg-blue-50 ring-1 ring-blue-200 rounded-full px-3 py-1">{demo.area}</span>
@@ -250,6 +293,7 @@ function SolucaoModal({ solucao, onClose }: { solucao: (typeof SOLUCOES)[number]
       <DialogContent className="max-w-3xl w-full sm:w-[calc(100vw-24px)] max-h-[92dvh] overflow-y-auto bg-[#F7F9FD] border-[#3B82F6]/20 rounded-t-3xl sm:rounded-3xl p-5 md:p-7 text-[#0B1220] top-auto bottom-0 translate-y-0 sm:top-[50%] sm:bottom-auto sm:translate-y-[-50%]">
         {s && (
           <div className="flex flex-col gap-4">
+            <div aria-hidden className="sm:hidden mx-auto -mt-2 mb-1 w-10 h-1.5 rounded-full bg-slate-300" />
             <div className="flex flex-wrap items-center gap-2 text-xs pr-8">
               <span className="font-semibold text-[#1E54B8] bg-blue-50 ring-1 ring-blue-200 rounded-full px-3 py-1">{AREAS[s.area]}</span>
               <span className={`${badge[s.status]} px-2 py-0.5 rounded-full font-semibold`}>{s.status}</span>
@@ -294,19 +338,28 @@ function Catalogo() {
       <p className="text-base md:text-lg text-slate-600 mb-6 md:mb-7 max-w-2xl">As marcadas como “Em produção” já rodam em clientes; as demais partem da mesma base.</p>
       <div className="nw-row flex md:flex-wrap gap-2.5 mb-4 -mx-5 px-5 md:mx-0 md:px-0 overflow-x-auto md:overflow-visible snap-x scroll-px-5 md:scroll-px-0">
         {[["all", "Todas"], ...Object.entries(AREAS)].map(([k, l]) => (
-          <button key={k} className={chip(area === k)} onClick={() => setArea(k)}>{l}</button>
+          <button key={k} className={chip(area === k)} onClick={() => { setArea(k); setTodas(false); }}>
+            {l} <span className={area === k ? "opacity-80" : "text-slate-400"}>{k === "all" ? SOLUCOES.length : SOLUCOES.filter((x) => x.area === k).length}</span>
+          </button>
         ))}
       </div>
       <label className="sr-only" htmlFor="nw-busca">Buscar solução</label>
+      <div className="relative w-full md:w-[420px] mb-5 md:mb-7">
       <input
         id="nw-busca" type="search" value={busca} onChange={(e) => setBusca(e.target.value)}
         placeholder="Buscar: WhatsApp, SPED, fundos…"
-        className="w-full md:w-[420px] mb-5 md:mb-7 min-h-[48px] px-4 rounded-xl text-base nw-glass outline-none focus:ring-2 focus:ring-[#3B82F6]"
+        className="w-full min-h-[48px] pl-4 pr-12 rounded-xl text-base nw-glass outline-none focus:ring-2 focus:ring-[#3B82F6] [&::-webkit-search-cancel-button]:hidden"
       />
+      {busca && (
+        <button type="button" onClick={() => setBusca("")} aria-label="Limpar busca" className="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 grid place-items-center text-slate-500">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+        </button>
+      )}
+      </div>
       <div className="grid gap-3 md:gap-4 grid-cols-[repeat(auto-fill,minmax(min(270px,100%),1fr))]">
         {lista.map((s, i) => (
           <button key={s.titulo} type="button" onClick={() => setAberta(s)} aria-haspopup="dialog"
-            className={`${!todas && i >= LIMITE ? "hidden md:flex" : "flex"} text-left nw-glass nw-card rounded-2xl p-4 md:p-5 flex-col gap-2 md:gap-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#3B82F6]`}>
+            className={`${!todas && i >= LIMITE ? "hidden md:flex" : "flex"} nw-tap text-left nw-glass nw-card rounded-2xl p-4 md:p-5 flex-col gap-2 md:gap-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#3B82F6]`}>
             <div className="flex justify-between items-center gap-2 text-xs">
               <span className="text-slate-500 font-medium">{AREAS[s.area]}</span>
               <span className={`${badge[s.status]} px-2 py-0.5 rounded-full font-semibold whitespace-nowrap`}>{s.status}</span>
@@ -319,7 +372,7 @@ function Catalogo() {
             </span>
           </button>
         ))}
-        {lista.length === 0 && <p className="text-slate-500">Nenhuma solução com esse filtro.</p>}
+        {lista.length === 0 && <p className="text-slate-500 py-6">Nenhuma solução encontrada. Tente outra palavra ou a área “Todas”.</p>}
       </div>
       {!todas && lista.length > LIMITE && (
         <button type="button" onClick={() => setTodas(true)} className="md:hidden mt-4 w-full min-h-[48px] rounded-xl font-semibold bg-white ring-1 ring-[#3B82F6]/25 text-[#1E54B8]">
@@ -333,6 +386,30 @@ function Catalogo() {
 
 export default function Landing() {
   const [menu, setMenu] = useState(false);
+  const [barra, setBarra] = useState(false);
+  useEffect(() => {
+    document.body.style.overflow = menu ? "hidden" : "";
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
+    window.addEventListener("keydown", esc);
+    return () => { document.body.style.overflow = ""; window.removeEventListener("keydown", esc); };
+  }, [menu]);
+  useEffect(() => {
+    let ultimo = window.scrollY;
+    const contato = () => document.getElementById("contato");
+    const onScroll = () => {
+      const y = window.scrollY;
+      const c = contato()?.getBoundingClientRect();
+      const noContato = !!c && c.top < window.innerHeight && c.bottom > 0;
+      const subindo = y < ultimo - 4;
+      const descendo = y > ultimo + 4;
+      if (y < 500 || noContato) setBarra(false);
+      else if (subindo) setBarra(true);
+      else if (descendo) setBarra(false);
+      ultimo = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const emProducao = SOLUCOES.filter((s) => s.status === "Em produção").length;
   return (
     <div className="relative min-h-screen text-[#0B1220] overflow-x-clip" style={{ background: "#F7F9FD" }}>
@@ -364,9 +441,9 @@ export default function Landing() {
           </button>
         </div>
         {menu && (
-          <nav id="nw-menu" className="md:hidden border-t border-[#3B82F6]/10 bg-white/95 backdrop-blur-xl px-5 pb-5 pt-2 flex flex-col text-lg font-semibold">
+          <nav id="nw-menu" className="md:hidden border-t border-[#3B82F6]/10 bg-white px-5 pb-6 pt-2 flex flex-col text-lg font-semibold h-[calc(100dvh-60px)] overflow-y-auto">
             {[["#rodando", "Veja rodando"], ["#solucoes", "Soluções"], ["#como", "Como trabalhamos"], ["#contato", "Contato"]].map(([h, l]) => (
-              <a key={h} href={h} onClick={() => setMenu(false)} className="py-3.5 border-b border-slate-100">{l}</a>
+              <a key={h} href={h} onClick={() => setMenu(false)} className="nw-tap py-4 border-b border-slate-100 flex items-center justify-between">{l}<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="#3B82F6" strokeWidth="2" strokeLinecap="round"><path d="M6 3l5 5-5 5" /></svg></a>
             ))}
             <div className="grid gap-3 mt-4">
               <a href={CONTATO.whatsapp} target="_blank" rel="noreferrer" className="nw-btn text-white text-center py-3.5 rounded-xl text-base">Falar no WhatsApp</a>
@@ -388,11 +465,11 @@ export default function Landing() {
             Agentes de IA, automações e integrações para o fiscal, o financeiro e o comercial: do SPED à venda pelo WhatsApp, dos dados de fundos à Reforma Tributária.
           </p>
           <div className="grid sm:flex sm:flex-wrap gap-3">
-            <a href="#rodando" className="nw-btn text-white text-center px-6 py-4 rounded-xl font-semibold">Ver soluções rodando</a>
+            <a href="#rodando" className="nw-tap nw-btn text-white text-center px-6 py-4 rounded-xl font-semibold">Ver soluções rodando</a>
             <a href="#solucoes" className="text-center px-6 py-4 rounded-xl font-semibold bg-white/80 ring-1 ring-[#3B82F6]/25 hover:ring-[#3B82F6]/60">Catálogo completo</a>
           </div>
         </div>
-        <div className="flex-[1_1_380px] min-w-0 flex justify-center -mx-2 md:mx-0"><div className="w-full max-w-[340px] md:max-w-[480px]"><HeroArt /></div></div>
+        <div className="flex-[1_1_380px] min-w-0 flex justify-center -mx-2 md:mx-0"><div className="w-full max-w-[300px] sm:max-w-[360px] md:max-w-[480px]"><HeroArt /></div></div>
       </section>
 
       <section className="relative max-w-[1180px] mx-auto px-5 md:px-6">
@@ -429,7 +506,7 @@ export default function Landing() {
         </ol>
       </section>
 
-      <section id="contato" className="max-w-[1180px] mx-auto px-5 md:px-6 pb-28 md:pb-20">
+      <section id="contato" className="max-w-[1180px] mx-auto px-5 md:px-6 pb-14 md:pb-20">
         <div className="relative overflow-hidden rounded-3xl nw-glass p-6 md:p-14 flex flex-wrap gap-6 md:gap-8 items-center justify-between">
           <div aria-hidden className="absolute -right-24 -top-24 w-80 h-80 rounded-full bg-[#3B82F6]/20 blur-3xl" />
           <div className="relative flex-[1_1_420px] min-w-0">
@@ -444,15 +521,19 @@ export default function Landing() {
       </section>
 
       <footer className="border-t border-[#3B82F6]/10 bg-white/60 text-slate-500 text-sm">
-        <div className="max-w-[1180px] mx-auto px-5 md:px-6 py-6 pb-24 md:pb-6 flex flex-wrap justify-between gap-3">
+        <div className="max-w-[1180px] mx-auto px-5 md:px-6 py-6 pb-8 md:pb-6 flex flex-wrap justify-between gap-3">
           <span>© {new Date().getFullYear()} Nawell · Transformamos complexidade em clareza.</span>
           <Link to="/app" className="text-[#1E54B8] hover:underline">Acessar a plataforma de inteligência tributária</Link>
         </div>
       </footer>
 
-      <div className="md:hidden fixed inset-x-0 bottom-0 z-20 px-4 pt-3 bg-white/85 backdrop-blur-xl border-t border-[#3B82F6]/10 grid grid-cols-[1fr_auto] gap-2.5" style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}>
-        <a href={CONTATO.whatsapp} target="_blank" rel="noreferrer" className="nw-btn text-white text-center py-3.5 rounded-xl font-semibold">Falar no WhatsApp</a>
-        <a href="#solucoes" className="px-4 py-3.5 rounded-xl font-semibold bg-white ring-1 ring-[#3B82F6]/25">Soluções</a>
+      <div
+        className={`md:hidden fixed inset-x-0 bottom-0 z-20 px-4 pt-3 bg-white/95 border-t border-[#3B82F6]/10 grid grid-cols-[1fr_auto] gap-2.5 transition-transform duration-300 ${barra && !menu ? "translate-y-0" : "translate-y-full"}`}
+        style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}
+        aria-hidden={!barra}
+      >
+        <a href={CONTATO.whatsapp} target="_blank" rel="noreferrer" className="nw-tap nw-btn text-white text-center py-3.5 rounded-xl font-semibold" tabIndex={barra ? 0 : -1}>Falar no WhatsApp</a>
+        <a href="#solucoes" tabIndex={barra ? 0 : -1} className="nw-tap px-4 py-3.5 rounded-xl font-semibold bg-white ring-1 ring-[#3B82F6]/25">Soluções</a>
       </div>
     </div>
   );
