@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AREAS, CONTATO, DEMOS, DEMO_POR_SOLUCAO, ETAPAS, SIMULACAO_POR_AREA, SOLUCOES, VIDEOS, type Linha, type Status } from "@/data/landing";
+import { MobileHome } from "./MobileHome";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 
 const INK = "#0B1220";
@@ -311,7 +312,7 @@ function SolucaoModal({ solucao, onClose }: { solucao: (typeof SOLUCOES)[number]
             ) : null}
             {!emb && <p className="text-xs text-slate-500">Simulação ilustrativa do fluxo. Peça uma demonstração com seus próprios dados.</p>}
             <div className="grid sm:flex gap-3 pt-1">
-              <a href="#contato" onClick={onClose} className="nw-btn text-white text-center px-5 py-3.5 rounded-xl font-semibold">Quero essa solução</a>
+              <a href="#contato" onClick={(e) => { onClose(); const m = document.getElementById("m-contato"); if (m && m.offsetParent) { e.preventDefault(); setTimeout(() => m.scrollIntoView({ behavior: "smooth" }), 250); } }} className="nw-btn text-white text-center px-5 py-3.5 rounded-xl font-semibold">Quero essa solução</a>
               <a href={CONTATO.whatsapp} target="_blank" rel="noreferrer" className="text-center px-5 py-3.5 rounded-xl font-semibold bg-white ring-1 ring-[#3B82F6]/25 hover:ring-[#3B82F6]/60">Falar no WhatsApp</a>
             </div>
           </div>
@@ -418,6 +419,10 @@ export default function Landing() {
       <div aria-hidden className="pointer-events-none absolute -top-40 -right-40 w-[620px] h-[620px] rounded-full bg-[#3B82F6]/15 blur-3xl" />
       <div aria-hidden className="pointer-events-none absolute top-[300px] -left-48 w-[480px] h-[480px] rounded-full bg-[#22B8F0]/12 blur-3xl" />
 
+      <div className="md:hidden relative z-10">
+        <MobileHome Tela={Tela} HeroArt={HeroArt} SolucaoModal={SolucaoModal} />
+      </div>
+      <div className="hidden md:block">
       <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-[#3B82F6]/10">
         <div className="max-w-[1180px] mx-auto px-5 md:px-6 py-3 md:py-3.5 flex items-center justify-between gap-4">
           <a href="#topo" className="flex items-center gap-2.5 md:gap-3" onClick={() => setMenu(false)}>
@@ -534,6 +539,7 @@ export default function Landing() {
       >
         <a href={CONTATO.whatsapp} target="_blank" rel="noreferrer" className="nw-tap nw-btn text-white text-center py-3.5 rounded-xl font-semibold" tabIndex={barra ? 0 : -1}>Falar no WhatsApp</a>
         <a href="#solucoes" tabIndex={barra ? 0 : -1} className="nw-tap px-4 py-3.5 rounded-xl font-semibold bg-white ring-1 ring-[#3B82F6]/25">Soluções</a>
+      </div>
       </div>
     </div>
   );
