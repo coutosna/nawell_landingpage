@@ -10,6 +10,7 @@ import { AccessibilityProvider } from "./contexts/AccessibilityContext";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { A11yAutoNarrator } from "./components/a11y/A11yAutoNarrator";
 import Login from "./pages/Login";
+import Landing from "./pages/Landing";
 import EFDModule from "./pages/EFDModule";
 import ECFModule from "./pages/ECFModule";
 import ESocialModule from "./pages/ESocialModule";
@@ -29,7 +30,8 @@ const App = () => (
             <BrowserRouter>
               <A11yAutoNarrator />
               <Routes>
-                <Route path="/" element={<Login />} />
+                <Route path="/" element={<Landing />} />
+                <Route path="/app" element={<Login />} />
                 <Route
                   path="/efd"
                   element={

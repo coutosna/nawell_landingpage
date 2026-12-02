@@ -22,7 +22,7 @@ export function AppHeader() {
 
   const handleLogout = async () => {
     await logout();
-    navigate('/');
+    navigate('/app');
   };
 
   return (
