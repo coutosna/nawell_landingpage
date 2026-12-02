@@ -1,9 +1,8 @@
 // Conteúdo da home institucional. Edite aqui para mudar textos, soluções e demos.
 
-// TODO: preencher com o contato real antes de publicar
 export const CONTATO = {
-  email: "contato@nawell.tech",
-  whatsapp: "https://wa.me/55XXXXXXXXXXX",
+  email: "wellington.freitas@nawell.tech",
+  whatsapp: "https://wa.me/5511965272493",
 };
 
 export const AREAS: Record<string, string> = {
