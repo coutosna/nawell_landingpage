@@ -1,3 +1,4 @@
+import { useEffect as useNoIndexEffect } from "react";
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -13,6 +14,14 @@ import { A11yToggle } from '@/components/a11y/A11yToggle';
 import { Lock, User } from 'lucide-react';
 
 export default function Login() {
+  useNoIndexEffect(() => {
+    const m = document.createElement("meta");
+    m.name = "robots"; m.content = "noindex, nofollow";
+    document.head.appendChild(m);
+    const t = document.title;
+    document.title = "Entrar · NAWELL Inteligência Tributária";
+    return () => { m.remove(); document.title = t; };
+  }, []);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);

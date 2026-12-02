@@ -19,6 +19,7 @@ const CSS = `
 .nw-float{animation:nw-float 6s ease-in-out infinite}
 .nw-pulse{animation:nw-pulse 2.4s ease-in-out infinite}
 .nw-in{animation:nw-in .35s ease-out both}
+.nw-row{scrollbar-width:none}.nw-row::-webkit-scrollbar{display:none}
 @keyframes nw-spin{to{transform:rotate(360deg)}}
 @keyframes nw-float{50%{transform:translateY(-10px)}}
 @keyframes nw-pulse{50%{opacity:.35}}
@@ -37,7 +38,7 @@ function Logo() {
 }
 
 const chip = (on: boolean) =>
-  `min-h-[44px] px-4 rounded-full text-sm font-medium border transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#3B82F6] ${
+  `shrink-0 snap-start whitespace-nowrap min-h-[44px] px-4 rounded-full text-sm font-medium border transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#3B82F6] ${
     on
       ? "text-white border-transparent nw-btn"
       : "bg-white/70 backdrop-blur text-[#0B1220] border-[#3B82F6]/20 hover:border-[#3B82F6]/60"
@@ -77,13 +78,13 @@ function Tela({ app, linhas, chave, minH = 420 }: { app: string; linhas: Linha[]
   return (
     <div className="nw-glass rounded-3xl p-3">
       <div className="flex items-center justify-between text-[13px] px-3 pt-1.5 pb-3">
-        <span className="flex items-center gap-2 font-semibold">
-          <span className="flex gap-1"><i className="w-2.5 h-2.5 rounded-full bg-slate-200" /><i className="w-2.5 h-2.5 rounded-full bg-slate-200" /><i className="w-2.5 h-2.5 rounded-full bg-slate-200" /></span>
+        <span className="flex items-center gap-2 font-semibold min-w-0 truncate">
+          <span className="hidden sm:flex gap-1"><i className="w-2.5 h-2.5 rounded-full bg-slate-200" /><i className="w-2.5 h-2.5 rounded-full bg-slate-200" /><i className="w-2.5 h-2.5 rounded-full bg-slate-200" /></span>
           {app}
         </span>
-        <span className="flex items-center gap-1.5 text-slate-500"><span className="w-2 h-2 rounded-full bg-emerald-500 nw-pulse" />ao vivo · simulação</span>
+        <span className="flex items-center gap-1.5 text-slate-500 shrink-0"><span className="w-2 h-2 rounded-full bg-emerald-500 nw-pulse" />ao vivo<span className="hidden sm:inline"> · simulação</span></span>
       </div>
-      <div className="rounded-2xl p-4 flex flex-col gap-2.5 text-sm leading-snug bg-gradient-to-b from-[#F4F8FF] to-white ring-1 ring-blue-100" style={{ minHeight: minH }} aria-live="polite">
+      <div className="rounded-2xl p-3 md:p-4 flex flex-col gap-2.5 text-sm leading-snug bg-gradient-to-b from-[#F4F8FF] to-white ring-1 ring-blue-100" style={{ minHeight: minH }} aria-live="polite">
         {linhas.slice(0, visiveis).map((l, i) => (
           <div key={`${chave}-${i}`} className={`${linhaClasse[l.tipo]} nw-in`}>{l.texto}</div>
         ))}
@@ -120,7 +121,7 @@ function HeroArt() {
   };
   const ticks = Array.from({ length: 72 }, (_, i) => i * 5);
   return (
-    <svg viewBox="0 0 440 440" className="w-full max-w-[480px]" role="img" aria-label="Plataformas conectadas trocando dados com o núcleo da Nawell">
+    <svg viewBox="0 0 440 440" className="w-full" role="img" aria-label="Plataformas conectadas trocando dados com o núcleo da Nawell">
       <defs>
         <radialGradient id="hx-halo" cx="50%" cy="50%" r="50%">
           <stop offset="0" stopColor="#3B82F6" stopOpacity=".32" />
@@ -209,25 +210,25 @@ function Demos() {
   const [ativo, setAtivo] = useState(0);
   const demo = DEMOS[ativo];
   return (
-    <section id="rodando" className="max-w-[1180px] mx-auto px-6 pt-24 pb-10">
+    <section id="rodando" className="max-w-[1180px] mx-auto px-5 md:px-6 pt-16 md:pt-24 pb-6 md:pb-10">
       <p className="text-[#1E54B8] font-semibold text-sm mb-2">Demonstrações</p>
-      <h2 className="font-display text-4xl md:text-[44px] leading-tight mb-3">Veja as soluções <span className="nw-grad">rodando</span></h2>
-      <p className="text-lg text-slate-600 mb-7 max-w-2xl">Simulações das soluções em funcionamento, nas plataformas onde elas vivem.</p>
-      <div className="flex flex-wrap gap-2.5 mb-8">
+      <h2 className="font-display text-[30px] md:text-[44px] leading-[1.1] mb-3">Veja as soluções <span className="nw-grad">rodando</span></h2>
+      <p className="text-base md:text-lg text-slate-600 mb-6 md:mb-7 max-w-2xl">Simulações das soluções em funcionamento, nas plataformas onde elas vivem.</p>
+      <div className="nw-row flex md:flex-wrap gap-2.5 mb-6 md:mb-8 -mx-5 px-5 md:mx-0 md:px-0 overflow-x-auto md:overflow-visible snap-x scroll-px-5 md:scroll-px-0">
         {DEMOS.map((d, i) => (
           <button key={d.rotulo} className={chip(i === ativo)} onClick={() => setAtivo(i)}>
             {d.rotulo}
           </button>
         ))}
       </div>
-      <div className="flex flex-wrap gap-10 items-stretch">
-        <div className="flex-[1_1_460px] min-w-0">
-          <Tela app={demo.app} linhas={demo.linhas} chave={`demo-${ativo}`} />
+      <div className="flex flex-wrap gap-6 md:gap-10 items-stretch">
+        <div className="flex-[1_1_460px] min-w-0 order-2 md:order-1">
+          <Tela app={demo.app} linhas={demo.linhas} chave={`demo-${ativo}`} minH={340} />
         </div>
-        <div className="flex-[1_1_320px] min-w-0 flex flex-col gap-4 justify-center">
+        <div className="flex-[1_1_320px] min-w-0 flex flex-col gap-3 md:gap-4 justify-center order-1 md:order-2">
           <span className="self-start text-xs font-semibold text-[#1E54B8] bg-blue-50 ring-1 ring-blue-200 rounded-full px-3 py-1">{demo.area}</span>
-          <h3 className="font-display text-3xl leading-tight">{demo.titulo}</h3>
-          <p className="text-lg text-slate-600 leading-relaxed">{demo.descricao}</p>
+          <h3 className="font-display text-2xl md:text-3xl leading-tight">{demo.titulo}</h3>
+          <p className="text-base md:text-lg text-slate-600 leading-relaxed">{demo.descricao}</p>
           <div className="nw-glass rounded-2xl p-4">
             <div className="text-xs font-semibold text-slate-500 mb-1">Resultado</div>
             <div className="font-semibold">{demo.resultado}</div>
@@ -246,7 +247,7 @@ function SolucaoModal({ solucao, onClose }: { solucao: (typeof SOLUCOES)[number]
   const emb = video ? embedUrl(video) : null;
   return (
     <Dialog open={!!s} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-3xl w-[calc(100vw-24px)] max-h-[92vh] overflow-y-auto bg-[#F7F9FD] border-[#3B82F6]/20 rounded-3xl p-5 md:p-7 text-[#0B1220]">
+      <DialogContent className="max-w-3xl w-full sm:w-[calc(100vw-24px)] max-h-[92dvh] overflow-y-auto bg-[#F7F9FD] border-[#3B82F6]/20 rounded-t-3xl sm:rounded-3xl p-5 md:p-7 text-[#0B1220] top-auto bottom-0 translate-y-0 sm:top-[50%] sm:bottom-auto sm:translate-y-[-50%]">
         {s && (
           <div className="flex flex-col gap-4">
             <div className="flex flex-wrap items-center gap-2 text-xs pr-8">
@@ -265,9 +266,9 @@ function SolucaoModal({ solucao, onClose }: { solucao: (typeof SOLUCOES)[number]
               <Tela app={sim.app} linhas={sim.linhas} chave={s.titulo} minH={320} />
             ) : null}
             {!emb && <p className="text-xs text-slate-500">Simulação ilustrativa do fluxo. Peça uma demonstração com seus próprios dados.</p>}
-            <div className="flex flex-wrap gap-3 pt-1">
-              <a href="#contato" onClick={onClose} className="nw-btn text-white px-5 py-3 rounded-xl font-semibold">Quero essa solução</a>
-              <a href={CONTATO.whatsapp} target="_blank" rel="noreferrer" className="px-5 py-3 rounded-xl font-semibold bg-white ring-1 ring-[#3B82F6]/25 hover:ring-[#3B82F6]/60">Falar no WhatsApp</a>
+            <div className="grid sm:flex gap-3 pt-1">
+              <a href="#contato" onClick={onClose} className="nw-btn text-white text-center px-5 py-3.5 rounded-xl font-semibold">Quero essa solução</a>
+              <a href={CONTATO.whatsapp} target="_blank" rel="noreferrer" className="text-center px-5 py-3.5 rounded-xl font-semibold bg-white ring-1 ring-[#3B82F6]/25 hover:ring-[#3B82F6]/60">Falar no WhatsApp</a>
             </div>
           </div>
         )}
@@ -280,16 +281,18 @@ function Catalogo() {
   const [area, setArea] = useState("all");
   const [busca, setBusca] = useState("");
   const [aberta, setAberta] = useState<(typeof SOLUCOES)[number] | null>(null);
+  const [todas, setTodas] = useState(false);
+  const LIMITE = 8;
   const lista = useMemo(() => {
     const t = busca.trim().toLowerCase();
     return SOLUCOES.filter((s) => (area === "all" || s.area === area) && (!t || `${s.titulo} ${s.descricao}`.toLowerCase().includes(t)));
   }, [area, busca]);
   return (
-    <section id="solucoes" className="max-w-[1180px] mx-auto px-6 pt-20 pb-10">
+    <section id="solucoes" className="max-w-[1180px] mx-auto px-5 md:px-6 pt-14 md:pt-20 pb-6 md:pb-10">
       <p className="text-[#1E54B8] font-semibold text-sm mb-2">Catálogo</p>
-      <h2 className="font-display text-4xl md:text-[44px] leading-tight mb-3"><span className="nw-grad">{SOLUCOES.length}</span> soluções para começar</h2>
-      <p className="text-lg text-slate-600 mb-7 max-w-2xl">As marcadas como “Em produção” já rodam em clientes; as demais partem da mesma base.</p>
-      <div className="flex flex-wrap gap-2.5 mb-4">
+      <h2 className="font-display text-[30px] md:text-[44px] leading-[1.1] mb-3"><span className="nw-grad">{SOLUCOES.length}</span> soluções para começar</h2>
+      <p className="text-base md:text-lg text-slate-600 mb-6 md:mb-7 max-w-2xl">As marcadas como “Em produção” já rodam em clientes; as demais partem da mesma base.</p>
+      <div className="nw-row flex md:flex-wrap gap-2.5 mb-4 -mx-5 px-5 md:mx-0 md:px-0 overflow-x-auto md:overflow-visible snap-x scroll-px-5 md:scroll-px-0">
         {[["all", "Todas"], ...Object.entries(AREAS)].map(([k, l]) => (
           <button key={k} className={chip(area === k)} onClick={() => setArea(k)}>{l}</button>
         ))}
@@ -298,18 +301,18 @@ function Catalogo() {
       <input
         id="nw-busca" type="search" value={busca} onChange={(e) => setBusca(e.target.value)}
         placeholder="Buscar: WhatsApp, SPED, fundos…"
-        className="w-full md:w-[420px] mb-7 min-h-[46px] px-4 rounded-xl text-base nw-glass outline-none focus:ring-2 focus:ring-[#3B82F6]"
+        className="w-full md:w-[420px] mb-5 md:mb-7 min-h-[48px] px-4 rounded-xl text-base nw-glass outline-none focus:ring-2 focus:ring-[#3B82F6]"
       />
-      <div className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(270px,1fr))]">
-        {lista.map((s) => (
+      <div className="grid gap-3 md:gap-4 grid-cols-[repeat(auto-fill,minmax(min(270px,100%),1fr))]">
+        {lista.map((s, i) => (
           <button key={s.titulo} type="button" onClick={() => setAberta(s)} aria-haspopup="dialog"
-            className="text-left nw-glass nw-card rounded-2xl p-5 flex flex-col gap-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#3B82F6]">
+            className={`${!todas && i >= LIMITE ? "hidden md:flex" : "flex"} text-left nw-glass nw-card rounded-2xl p-4 md:p-5 flex-col gap-2 md:gap-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#3B82F6]`}>
             <div className="flex justify-between items-center gap-2 text-xs">
               <span className="text-slate-500 font-medium">{AREAS[s.area]}</span>
               <span className={`${badge[s.status]} px-2 py-0.5 rounded-full font-semibold whitespace-nowrap`}>{s.status}</span>
             </div>
             <h3 className="font-display text-lg leading-snug font-bold">{s.titulo}</h3>
-            <p className="text-slate-600 text-[15px] leading-relaxed">{s.descricao}</p>
+            <p className="text-slate-600 text-[15px] leading-relaxed line-clamp-2 md:line-clamp-none">{s.descricao}</p>
             <span className="mt-auto pt-1 text-sm font-semibold text-[#2F6FE4] flex items-center gap-1.5">
               <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M6.5 5.2v5.6L11 8z" fill="currentColor" /></svg>
               {VIDEOS[s.titulo] ? "Ver vídeo" : "Ver em ação"}
@@ -318,12 +321,18 @@ function Catalogo() {
         ))}
         {lista.length === 0 && <p className="text-slate-500">Nenhuma solução com esse filtro.</p>}
       </div>
+      {!todas && lista.length > LIMITE && (
+        <button type="button" onClick={() => setTodas(true)} className="md:hidden mt-4 w-full min-h-[48px] rounded-xl font-semibold bg-white ring-1 ring-[#3B82F6]/25 text-[#1E54B8]">
+          Ver todas as {lista.length} soluções
+        </button>
+      )}
       <SolucaoModal solucao={aberta} onClose={() => setAberta(null)} />
     </section>
   );
 }
 
 export default function Landing() {
+  const [menu, setMenu] = useState(false);
   const emProducao = SOLUCOES.filter((s) => s.status === "Em produção").length;
   return (
     <div className="relative min-h-screen text-[#0B1220] overflow-x-clip" style={{ background: "#F7F9FD" }}>
@@ -332,51 +341,70 @@ export default function Landing() {
       <div aria-hidden className="pointer-events-none absolute -top-40 -right-40 w-[620px] h-[620px] rounded-full bg-[#3B82F6]/15 blur-3xl" />
       <div aria-hidden className="pointer-events-none absolute top-[300px] -left-48 w-[480px] h-[480px] rounded-full bg-[#22B8F0]/12 blur-3xl" />
 
-      <header className="sticky top-0 z-20 bg-white/70 backdrop-blur-xl border-b border-[#3B82F6]/10">
-        <div className="max-w-[1180px] mx-auto px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
-          <a href="#topo" className="flex items-center gap-3">
+      <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-[#3B82F6]/10">
+        <div className="max-w-[1180px] mx-auto px-5 md:px-6 py-3 md:py-3.5 flex items-center justify-between gap-4">
+          <a href="#topo" className="flex items-center gap-2.5 md:gap-3" onClick={() => setMenu(false)}>
             <Logo />
-            <span className="font-display font-bold tracking-[4px] text-lg">NAWELL</span>
+            <span className="font-display font-bold tracking-[4px] text-base md:text-lg">NAWELL</span>
           </a>
-          <nav className="flex flex-wrap items-center gap-5 text-[15px] font-medium">
+          <nav className="hidden md:flex items-center gap-5 text-[15px] font-medium">
             <a href="#rodando" className="hover:text-[#2F6FE4]">Veja rodando</a>
             <a href="#solucoes" className="hover:text-[#2F6FE4]">Soluções</a>
             <a href="#como" className="hover:text-[#2F6FE4]">Como trabalhamos</a>
             <Link to="/app" className="px-4 py-2.5 rounded-xl ring-1 ring-[#3B82F6]/25 bg-white/70 hover:ring-[#3B82F6]/60">Acessar plataforma</Link>
             <a href="#contato" className="nw-btn text-white px-4 py-2.5 rounded-xl font-semibold">Fale com a gente</a>
           </nav>
+          <button
+            type="button" className="md:hidden w-11 h-11 -mr-2 grid place-items-center rounded-xl text-[#0B1220]"
+            aria-label={menu ? "Fechar menu" : "Abrir menu"} aria-expanded={menu} aria-controls="nw-menu" onClick={() => setMenu((m) => !m)}
+          >
+            <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              {menu ? <path d="M5 5l12 12M17 5L5 17" /> : <path d="M3 6h16M3 11h16M3 16h10" />}
+            </svg>
+          </button>
         </div>
+        {menu && (
+          <nav id="nw-menu" className="md:hidden border-t border-[#3B82F6]/10 bg-white/95 backdrop-blur-xl px-5 pb-5 pt-2 flex flex-col text-lg font-semibold">
+            {[["#rodando", "Veja rodando"], ["#solucoes", "Soluções"], ["#como", "Como trabalhamos"], ["#contato", "Contato"]].map(([h, l]) => (
+              <a key={h} href={h} onClick={() => setMenu(false)} className="py-3.5 border-b border-slate-100">{l}</a>
+            ))}
+            <div className="grid gap-3 mt-4">
+              <a href={CONTATO.whatsapp} target="_blank" rel="noreferrer" className="nw-btn text-white text-center py-3.5 rounded-xl text-base">Falar no WhatsApp</a>
+              <Link to="/app" className="text-center py-3.5 rounded-xl ring-1 ring-[#3B82F6]/25 bg-white text-base">Acessar plataforma</Link>
+            </div>
+          </nav>
+        )}
       </header>
 
-      <section id="topo" className="relative max-w-[1180px] mx-auto px-6 pt-16 pb-12 md:pt-24 flex flex-wrap gap-10 items-center">
+      <section id="topo" className="relative max-w-[1180px] mx-auto px-5 md:px-6 pt-10 pb-10 md:pt-24 md:pb-12 flex flex-wrap gap-6 md:gap-10 items-center">
         <div className="flex-[1_1_500px] min-w-0">
-          <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#1E54B8] bg-white/80 ring-1 ring-blue-200 rounded-full px-3 py-1.5 mb-6">
+          <span className="inline-flex items-center gap-2 text-[13px] md:text-sm font-semibold text-[#1E54B8] bg-white/80 ring-1 ring-blue-200 rounded-full px-3 py-1.5 mb-5 md:mb-6">
             <span className="w-2 h-2 rounded-full bg-emerald-500 nw-pulse" /> {emProducao} soluções já em produção
           </span>
-          <h1 className="font-display text-5xl md:text-[64px] leading-[1.02] font-extrabold tracking-tight mb-6">
+          <h1 className="font-display text-[38px] sm:text-5xl md:text-[64px] leading-[1.05] font-extrabold tracking-tight mb-4 md:mb-6 [overflow-wrap:anywhere]">
             Transformamos complexidade em <span className="nw-grad">clareza.</span>
           </h1>
-          <p className="text-lg md:text-xl leading-relaxed text-slate-600 mb-9 max-w-[560px]">
+          <p className="text-base md:text-xl leading-relaxed text-slate-600 mb-7 md:mb-9 max-w-[560px]">
             Agentes de IA, automações e integrações para o fiscal, o financeiro e o comercial: do SPED à venda pelo WhatsApp, dos dados de fundos à Reforma Tributária.
           </p>
-          <div className="flex flex-wrap gap-3">
-            <a href="#rodando" className="nw-btn text-white px-6 py-4 rounded-xl font-semibold">Ver soluções rodando</a>
-            <a href="#solucoes" className="px-6 py-4 rounded-xl font-semibold bg-white/80 ring-1 ring-[#3B82F6]/25 hover:ring-[#3B82F6]/60">Catálogo completo</a>
+          <div className="grid sm:flex sm:flex-wrap gap-3">
+            <a href="#rodando" className="nw-btn text-white text-center px-6 py-4 rounded-xl font-semibold">Ver soluções rodando</a>
+            <a href="#solucoes" className="text-center px-6 py-4 rounded-xl font-semibold bg-white/80 ring-1 ring-[#3B82F6]/25 hover:ring-[#3B82F6]/60">Catálogo completo</a>
           </div>
         </div>
-        <div className="flex-[1_1_380px] min-w-0 flex justify-center"><HeroArt /></div>
+        <div className="flex-[1_1_380px] min-w-0 flex justify-center -mx-2 md:mx-0"><div className="w-full max-w-[340px] md:max-w-[480px]"><HeroArt /></div></div>
       </section>
 
-      <section className="relative max-w-[1180px] mx-auto px-6">
-        <div className="nw-glass rounded-2xl grid grid-cols-2 md:grid-cols-4 divide-x divide-blue-100">
+      <section className="relative max-w-[1180px] mx-auto px-5 md:px-6">
+        <div className="nw-glass rounded-2xl grid grid-cols-2 md:grid-cols-4 [&>*]:border-blue-100 [&>*:nth-child(odd)]:border-r [&>*:nth-child(-n+2)]:border-b md:[&>*]:border-b-0 md:[&>*]:border-r md:[&>*:last-child]:border-r-0">
           {[
             [String(SOLUCOES.length), "soluções no catálogo"],
             [String(emProducao), "já rodando em clientes"],
             [String(Object.keys(AREAS).length), "áreas de atuação"],
             ["2–6 sem.", "para um piloto rodar"],
           ].map(([v, l]) => (
-            <div key={l} className="p-5 md:p-6">
-              <div className="font-display text-3xl md:text-4xl font-extrabold nw-grad">{v}</div>
+            <div key={l} className="p-4 md:p-6">
+              <div className="font-display text-[28px] md:text-4xl font-extrabold nw-grad whitespace-nowrap">{v}</div>
               <div className="text-sm text-slate-600 mt-1">{l}</div>
             </div>
           ))}
@@ -386,13 +414,13 @@ export default function Landing() {
       <Demos />
       <Catalogo />
 
-      <section id="como" className="max-w-[1180px] mx-auto px-6 pt-20 pb-20">
+      <section id="como" className="max-w-[1180px] mx-auto px-5 md:px-6 pt-14 md:pt-20 pb-14 md:pb-20">
         <p className="text-[#1E54B8] font-semibold text-sm mb-2">Método</p>
-        <h2 className="font-display text-4xl md:text-[44px] leading-tight mb-10">Como trabalhamos</h2>
-        <ol className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">
+        <h2 className="font-display text-[30px] md:text-[44px] leading-[1.1] mb-6 md:mb-10">Como trabalhamos</h2>
+        <ol className="grid gap-3 md:gap-4 grid-cols-[repeat(auto-fill,minmax(min(240px,100%),1fr))]">
           {ETAPAS.map((e, i) => (
-            <li key={e.titulo} className="nw-glass nw-card rounded-2xl p-6">
-              <div className="font-display text-sm font-bold text-white nw-btn w-9 h-9 rounded-xl grid place-items-center mb-4">{i + 1}</div>
+            <li key={e.titulo} className="nw-glass nw-card rounded-2xl p-5 md:p-6 grid grid-cols-[auto_1fr] md:block gap-x-4">
+              <div className="row-span-3 font-display text-sm font-bold text-white nw-btn w-9 h-9 rounded-xl grid place-items-center md:mb-4">{i + 1}</div>
               <div className="font-bold text-lg">{e.titulo}</div>
               <div className="text-sm text-[#2F6FE4] font-medium mt-1 mb-2">{e.prazo}</div>
               <div className="text-slate-600 leading-relaxed">{e.texto}</div>
@@ -401,26 +429,31 @@ export default function Landing() {
         </ol>
       </section>
 
-      <section id="contato" className="max-w-[1180px] mx-auto px-6 pb-20">
-        <div className="relative overflow-hidden rounded-3xl nw-glass p-8 md:p-14 flex flex-wrap gap-8 items-center justify-between">
+      <section id="contato" className="max-w-[1180px] mx-auto px-5 md:px-6 pb-28 md:pb-20">
+        <div className="relative overflow-hidden rounded-3xl nw-glass p-6 md:p-14 flex flex-wrap gap-6 md:gap-8 items-center justify-between">
           <div aria-hidden className="absolute -right-24 -top-24 w-80 h-80 rounded-full bg-[#3B82F6]/20 blur-3xl" />
           <div className="relative flex-[1_1_420px] min-w-0">
-            <h2 className="font-display text-4xl leading-tight mb-3">Tem um processo que dá trabalho?</h2>
+            <h2 className="font-display text-[28px] md:text-4xl leading-tight mb-3">Tem um processo que dá trabalho?</h2>
             <p className="text-slate-600 text-lg">Em uma conversa mostramos como ele ficaria automatizado.</p>
           </div>
-          <div className="relative flex flex-wrap gap-3">
-            <a href={`mailto:${CONTATO.email}`} className="nw-btn text-white px-6 py-4 rounded-xl font-semibold">Fale com a gente</a>
-            <a href={CONTATO.whatsapp} target="_blank" rel="noreferrer" className="px-6 py-4 rounded-xl font-semibold bg-white ring-1 ring-[#3B82F6]/25 hover:ring-[#3B82F6]/60">WhatsApp</a>
+          <div className="relative grid w-full sm:w-auto sm:flex sm:flex-wrap gap-3">
+            <a href={`mailto:${CONTATO.email}`} className="nw-btn text-white text-center px-6 py-4 rounded-xl font-semibold">Fale com a gente</a>
+            <a href={CONTATO.whatsapp} target="_blank" rel="noreferrer" className="text-center px-6 py-4 rounded-xl font-semibold bg-white ring-1 ring-[#3B82F6]/25 hover:ring-[#3B82F6]/60">WhatsApp</a>
           </div>
         </div>
       </section>
 
       <footer className="border-t border-[#3B82F6]/10 bg-white/60 text-slate-500 text-sm">
-        <div className="max-w-[1180px] mx-auto px-6 py-6 flex flex-wrap justify-between gap-3">
+        <div className="max-w-[1180px] mx-auto px-5 md:px-6 py-6 pb-24 md:pb-6 flex flex-wrap justify-between gap-3">
           <span>© {new Date().getFullYear()} Nawell · Transformamos complexidade em clareza.</span>
           <Link to="/app" className="text-[#1E54B8] hover:underline">Acessar a plataforma de inteligência tributária</Link>
         </div>
       </footer>
+
+      <div className="md:hidden fixed inset-x-0 bottom-0 z-20 px-4 pt-3 bg-white/85 backdrop-blur-xl border-t border-[#3B82F6]/10 grid grid-cols-[1fr_auto] gap-2.5" style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}>
+        <a href={CONTATO.whatsapp} target="_blank" rel="noreferrer" className="nw-btn text-white text-center py-3.5 rounded-xl font-semibold">Falar no WhatsApp</a>
+        <a href="#solucoes" className="px-4 py-3.5 rounded-xl font-semibold bg-white ring-1 ring-[#3B82F6]/25">Soluções</a>
+      </div>
     </div>
   );
 }
