@@ -214,7 +214,7 @@ function Demos() {
       <p className="text-[#1E54B8] font-semibold text-sm mb-2">Demonstrações</p>
       <h2 className="font-display text-[30px] md:text-[44px] leading-[1.1] mb-3">Veja as soluções <span className="nw-grad">rodando</span></h2>
       <p className="text-base md:text-lg text-slate-600 mb-6 md:mb-7 max-w-2xl">Simulações das soluções em funcionamento, nas plataformas onde elas vivem.</p>
-      <div className="nw-row flex md:flex-wrap gap-2.5 mb-6 md:mb-8 -mx-5 px-5 md:mx-0 md:px-0 overflow-x-auto md:overflow-visible snap-x">
+      <div className="nw-row flex md:flex-wrap gap-2.5 mb-6 md:mb-8 -mx-5 px-5 md:mx-0 md:px-0 overflow-x-auto md:overflow-visible snap-x scroll-px-5 md:scroll-px-0">
         {DEMOS.map((d, i) => (
           <button key={d.rotulo} className={chip(i === ativo)} onClick={() => setAtivo(i)}>
             {d.rotulo}
@@ -292,7 +292,7 @@ function Catalogo() {
       <p className="text-[#1E54B8] font-semibold text-sm mb-2">Catálogo</p>
       <h2 className="font-display text-[30px] md:text-[44px] leading-[1.1] mb-3"><span className="nw-grad">{SOLUCOES.length}</span> soluções para começar</h2>
       <p className="text-base md:text-lg text-slate-600 mb-6 md:mb-7 max-w-2xl">As marcadas como “Em produção” já rodam em clientes; as demais partem da mesma base.</p>
-      <div className="nw-row flex md:flex-wrap gap-2.5 mb-4 -mx-5 px-5 md:mx-0 md:px-0 overflow-x-auto md:overflow-visible snap-x">
+      <div className="nw-row flex md:flex-wrap gap-2.5 mb-4 -mx-5 px-5 md:mx-0 md:px-0 overflow-x-auto md:overflow-visible snap-x scroll-px-5 md:scroll-px-0">
         {[["all", "Todas"], ...Object.entries(AREAS)].map(([k, l]) => (
           <button key={k} className={chip(area === k)} onClick={() => setArea(k)}>{l}</button>
         ))}
