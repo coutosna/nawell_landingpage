@@ -130,33 +130,56 @@ export function MobileHome({
 
       {/* Início */}
       <section id="m-inicio" className="px-4 pt-2">
-        <div className="relative overflow-hidden rounded-[28px] p-5 pb-6 bg-gradient-to-br from-white via-[#EEF4FF] to-[#DDEBFF] ring-1 ring-[#3B82F6]/15 shadow-[0_20px_40px_-24px_rgba(47,111,228,.45)]">
-          <div aria-hidden className="absolute -right-10 -top-6 w-[210px] opacity-90 pointer-events-none"><HeroArt /></div>
-          <span className="relative inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#1E54B8] bg-white/90 ring-1 ring-blue-200 rounded-full px-2.5 py-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 nw-pulse" /> {emProducao} em produção
-          </span>
-          <h1 className="relative font-display text-[34px] leading-[1.05] font-extrabold tracking-tight mt-24 mb-3">
+        <div className="relative overflow-hidden rounded-[28px] px-5 pt-4 pb-5 bg-gradient-to-b from-[#EAF2FF] via-white to-white ring-1 ring-[#3B82F6]/15 shadow-[0_20px_40px_-24px_rgba(47,111,228,.45)]">
+          <div className="flex items-center justify-between">
+            <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#1E54B8] bg-white ring-1 ring-blue-200 rounded-full px-2.5 py-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 nw-pulse" /> {emProducao} soluções em produção
+            </span>
+          </div>
+          <div aria-hidden className="mx-auto my-1 w-[min(230px,64vw)] aspect-square pointer-events-none"><HeroArt /></div>
+          <h1 className="font-display text-[28px] leading-[1.1] font-extrabold tracking-tight text-center mb-2">
             Transformamos complexidade em <span className="nw-grad">clareza.</span>
           </h1>
-          <p className="relative text-[15px] leading-relaxed text-slate-600 mb-5">
-            Agentes de IA, automações e integrações para o fiscal, o financeiro e o comercial.
+          <p className="text-[15px] leading-relaxed text-slate-600 text-center mb-5 px-2">
+            Agentes de IA, automações e integrações para o seu negócio.
           </p>
-          <div className="relative grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 gap-2.5">
             <a href="#m-demos" className="nw-tap nw-btn text-white text-center text-[15px] font-semibold py-3.5 rounded-2xl">Ver rodando</a>
-            <a href={CONTATO.whatsapp} target="_blank" rel="noreferrer" className="nw-tap bg-white text-center text-[15px] font-semibold py-3.5 rounded-2xl ring-1 ring-[#3B82F6]/20">WhatsApp</a>
+            <a href={CONTATO.whatsapp} target="_blank" rel="noreferrer" className="nw-tap bg-white text-center text-[15px] font-semibold py-3.5 rounded-2xl ring-1 ring-[#3B82F6]/20 flex items-center justify-center gap-2">
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#16A34A" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 21l1.6-4.8A8.5 8.5 0 1 1 8 19.6z" /></svg>
+              WhatsApp
+            </a>
           </div>
         </div>
 
-        <div className="nw-row flex gap-3 overflow-x-auto snap-x scroll-px-4 -mx-4 px-4 mt-4 pb-1">
+        <div className="grid grid-cols-4 gap-2 mt-5">
+          {[
+            ["ia", "Agentes"],
+            ["fis", "Fiscal"],
+            ["fin", "Fundos"],
+            ["aut", "Integrações"],
+          ].map(([k, l]) => (
+            <button
+              key={k} type="button"
+              onClick={() => { setArea(k); setBusca(""); document.getElementById("m-solucoes")?.scrollIntoView({ behavior: "smooth" }); }}
+              className="nw-tap flex flex-col items-center gap-1.5 py-1"
+            >
+              <Icone area={k} size={52} />
+              <span className="text-[12px] font-semibold text-slate-700">{l}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-4 mt-5 rounded-2xl bg-white ring-1 ring-[#3B82F6]/12 divide-x divide-slate-100">
           {[
             [String(SOLUCOES.length), "soluções"],
-            [String(emProducao), "em produção"],
+            [String(emProducao), "rodando"],
             [String(Object.keys(AREAS).length), "áreas"],
-            ["2–6 sem.", "para o piloto"],
+            ["2–6", "semanas"],
           ].map(([v, l]) => (
-            <div key={l} className="snap-start shrink-0 min-w-[124px] rounded-2xl bg-white ring-1 ring-[#3B82F6]/12 px-4 py-3">
-              <div className="font-display text-[24px] font-extrabold nw-grad leading-tight whitespace-nowrap">{v}</div>
-              <div className="text-[12px] text-slate-500">{l}</div>
+            <div key={l} className="py-3 text-center">
+              <div className="font-display text-[20px] font-extrabold nw-grad leading-tight">{v}</div>
+              <div className="text-[11px] text-slate-500">{l}</div>
             </div>
           ))}
         </div>
