@@ -142,4 +142,5 @@ export const SELIC_MENSAL: Record<string, number> = {
   '2026-08': 1.09,
   '2026-09': 1.08,
   '2026-10': 1.07,
+  '2026-11': 0.97,
 };
